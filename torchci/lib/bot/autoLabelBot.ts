@@ -539,6 +539,11 @@ async function getCoveredCiflowLabels(
   labelerConfig: Record<string, unknown>,
   ciflowLabels: string[]
 ): Promise<{ pending: boolean; covered: string[] }> {
+  // Only pytorch/pytorch's merge bot checks the run above that stands in for a
+  // held-back label; elsewhere every PR keeps its ciflow labels.
+  if (!isPyTorchPyTorch(owner, repo)) {
+    return { pending: false, covered: [] };
+  }
   const above = await getOpenStackPrs(
     octokit,
     owner,
